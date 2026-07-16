@@ -1,0 +1,15 @@
+# Use a highly minimal base image
+FROM alpine:3.19
+
+# Install only the required execution tools (curl for API calls, jq for JSON parsing)
+# Add bash so we can pipe commands cleanly
+RUN apk add --no-cache bash curl jq ca-certificates
+
+# Create a non-root user for security (Least Privilege)
+RUN adduser -D -g '' worker
+USER worker
+WORKDIR /home/worker
+
+# The container will idle until given a command by Kubernetes, 
+# or in this case, we will pass the command directly as the container's entry args.
+ENTRYPOINT ["bash", "-c"]
